@@ -9,6 +9,12 @@ The new $stateProvider works similar to Angular's v1 router, but it focuses pure
 * A state describes (via the controller / template / view properties) what the UI looks like and does at that place. 
 * States often have things in common, and the primary way of factoring out these commonalities in this model is via the state hierarchy, i.e. parent/child states aka nested states. 
 
+新しい$stateProviderはAngular v1のルーターに似ていますが、あくまでもステートに焦点を当てています。
+
+- ステートは、全体的なUIとナビゲーションの面でアプリケーション内の「場所」に相当します。
+- ステートは(コントローラーやテンプレート、ビュープロパティを通して)、UIの見え方や場所について述べます。
+- ステートは多くの場合、共通のものを持っており、このモデルの共通部分を外に出す主要な方法はステートヒエラルキーと通すことです。(親と子がネストされた状態)(謎)
+
 ### The simplest form of state
 A state in its simplest form can be added like this (typically within module.config):
 ```html
