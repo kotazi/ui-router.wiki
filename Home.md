@@ -16,7 +16,12 @@ The new $stateProvider works similar to Angular's v1 router, but it focuses pure
 - ステートは多くの場合、共通のものを持っており、このモデルの共通部分を外に出す主要な方法はステートヒエラルキーと通すことです。(親と子がネストされた状態)(謎)
 
 ### The simplest form of state
+### ステートのシンプルな形
+
 A state in its simplest form can be added like this (typically within module.config):
+
+ステートの最もシンプルな形はこのようになっています。
+
 ```html
 <!-- in index.html -->
 <body ng-controller="MainCtrl">
@@ -31,24 +36,45 @@ $stateProvider.state('contacts', {
 ```
 
 #### Where does the template get inserted?
+#### 挿入されたテンプレートはどこへ？
+
 When a state is activated, its templates are automatically inserted into the `ui-view` of its parent state's template. If it's a top-level state—which 'contacts' is because it has no parent state–then its parent template is index.html.
+
+ステートがアクティブの時、そのステートのテンプレートは自動的に、親ステートのテンプレートの`ui-view`内に挿入されます。もしそれがトップレベルのステートであれば、例えば`contacts`には親のステートがないので、`index.html`が親のテンプレートになります。
 
 Right now, the 'contacts' state won't ever be activated. So let's see how we can activate a state. 
 
+今、`contacts`はアクティブになりません。ではどうすればアクティブにできるか見ていきましょう。
+
 #### Activating a state
+#### アクティブなステート
+
 There are three main ways to activate a state:
 
 1. Call `$state.go()`. High-level convenience method. [Learn More](https://github.com/angular-ui/ui-router/wiki/Quick-Reference#stategoto--toparams--options)
 2. Click a link containing the `ui-sref` directive. [Learn More](https://github.com/angular-ui/ui-router/wiki/Quick-Reference#ui-sref)
 3. Navigate to the `url` associated with the state. [[Learn More|URL Routing]].
 
+ステートをアクティブにする３つの方法。
+
+1. `#state.go()`を呼ぶ。かなり便利なメソッドです。詳しくはこちら。
+2. `ui-sref`を含んだディレクティブをクリック。詳しくはこちら。
+3. ステートに関連した`url`へ行く。詳しくはこちら。
+
 ***
 
 ### Templates
+### テンプレート
 
 There are several methods for configuring a state's template.
 
+ステートのテンプレートを設定するいくつかのメソッドがあります。
+
+
 As seen above, the simplest way to set your template is via the `template` config property.
+
+上のシンプルな例では`template`プロパティを使いました。
+
 ```javascript
 $stateProvider.state('contacts', {
   template: '<h1>My Contacts</h1>'
@@ -56,12 +82,18 @@ $stateProvider.state('contacts', {
 ```
 
 Instead of writing the template inline you can load a partial. (This is probably how you'll set templates most of the time.)
+
+テンプレートを書く代わりにパーティクルを読ませることができます。(多分もっとも使うでしょう。)
+
 ```javascript
 $stateProvider.state('contacts', {
   templateUrl: 'contacts.html'
 })
 ```
 `templateUrl` can also be a function that returns a url. It takes one preset parameter, stateParams, which is not injected. 
+
+`templateUrl`はurlを返す関数でもいいです。インジェクトされていないプリセットパラメータ、stateParamsをひとつ取ります。
+
 ```javascript
 $stateProvider.state('contacts', {
   templateUrl: function ($stateParams){
@@ -70,6 +102,9 @@ $stateProvider.state('contacts', {
 })
 ```
 Or you can use a template provider function which can be injected, has access to locals, and must return template HTML, like this:
+
+もしくはテンプレートプロバイダ関数を使えます。インジェクト、ローカルへのアクセスができ、templateHTMLを返す必要があります。以下のように。
+
 ```javascript
 $stateProvider.state('contacts', {
   templateProvider: function ($timeout, $stateParams) {
@@ -80,6 +115,9 @@ $stateProvider.state('contacts', {
 })
 ```
 If you'd like your `<ui-view>` to have some default content before its populated by a state activation, you can do that as well. The contents will be replaced as soon as a state is activated and populates the ui-view with a template.
+
+`<ui-view>`にはデフォルトの値を入れておくことができます。コンテンツはステートがアクティブになると置き換えられます。
+
 ```html
 <body>
     <ui-view>
@@ -89,9 +127,16 @@ If you'd like your `<ui-view>` to have some default content before its populated
 ```
 
 ### Controllers
+### コントローラー
+
 You can assign a controller to your template. **Warning:** The controller will **not** be instantiated if template is not defined. 
 
+テンプレートにコントローラーを割り当てることができます。テンプレートが定義されていない場合、コントローラがインスタンス化されることはありません。
+
 You set your `controller` like this:
+
+下記のようにセットしてください。
+
 ```javascript
 $stateProvider.state('contacts', {
   template: '<h1>{{title}}</h1>',
@@ -102,6 +147,9 @@ $stateProvider.state('contacts', {
 ```
 
 Or if you already have a `controller` defined on the module, like this:
+
+すでにコントローラーを定義してあれば下記のように書けます。
+
 ```javascript
 $stateProvider.state('contacts', {
   template: ...,
@@ -110,6 +158,9 @@ $stateProvider.state('contacts', {
 ```
 
 Alternatively using the controllerAs syntax the above become:
+
+controllerAsも使えます。
+
 ```javascript
 $stateProvider.state('contacts', {
   template: '<h1>{{contact.title}}</h1>',
@@ -129,6 +180,9 @@ $stateProvider.state('contacts', {
 ```
 
 Or for more advanced needs you can use the `controllerProvider` to dynamically return a controller function or string for you:
+
+もしくは応用として、必要であれば`controllerProvider`を使うことができます。
+
 ```javascript
 $stateProvider.state('contacts', {
   template: ...,
@@ -141,12 +195,23 @@ $stateProvider.state('contacts', {
 
 Controllers can use the $scope.$on() method to listen for events fired by state transitions.
 
+コントローラは`$scope.$on()`メソッドを使って、ステート変異のイベントをキャッチできます。
+
 Controllers are instantiated on an as-needed basis, when their corresponding scopes are created, i.e. when the user manually navigates to a state via a URL, $stateProvider will load the correct template into the view, then bind the controller to the template's scope.
 
+コントローラの対応するスコープが生成された時、必要に応じてコントローラがインスタンス化されます。例えば、ユーザーが手動でURLを変更した時に、$stateProviderはビューの中に正しいテンプレートを読み込み、そしてテンプレートのスコープにコントローラをバインドします。
+
+
 #### Resolve
+#### リゾルブ
+
 You can use `resolve` to provide your controller with content or data that is custom to the state. `resolve` is an optional map of dependencies which should be injected into the controller. 
 
+カスタムされたコンテンツやデータ付きのコントローラをステートに提供するために、`resolve`を使えます。
+
 If any of these dependencies are promises, they will be resolved and converted to a value **before** the controller is instantiated and the $stateChangeSuccess event is fired. 
+
+これらの依存関係のいずれかがpromiseである場合、コントローラがインスタンス化され、$stateChangeSuccessイベントが白化する前に、ある値にリゾルブ、コンバートされます。
 
 The `resolve` property is a map object. The map object contains key/value pairs of:
 * key – {string}: a name of a dependency to be injected into the controller.
@@ -154,7 +219,14 @@ The `resolve` property is a map object. The map object contains key/value pairs 
     * If string, then it is an alias for a service. 
     * Otherwise if function, then it is injected and the return value is treated as the dependency. If the result is a promise, it is resolved before the controller is instantiated and its value is injected into the controller.
 
+`resolve`プロパティはマップオブジェクトです。マップオブジェクトはキー/値のペアを含みます。
+- key:{文字列}コントローラにインジェクトされる依存関係の名前
+- factory:{文字列|関数}
+  - 文字列の場合、サービスのエイリアス。
+  - 関数の場合、注入され、返り値が依存関係として扱われます。結果がプロミスであれば、コントローラがインスタンス化される前にリゾルブされ、値はコントローラにインジェクトされます。
+
 **Examples:**
+**サンプル:**
 
 Each of the objects in `resolve` below must be resolved (via `deferred.resolve()` if they are a promise) before the `controller` is instantiated. Notice how each resolve object is injected as a parameter into the controller.
 
