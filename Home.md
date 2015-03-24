@@ -230,12 +230,16 @@ The `resolve` property is a map object. The map object contains key/value pairs 
 
 Each of the objects in `resolve` below must be resolved (via `deferred.resolve()` if they are a promise) before the `controller` is instantiated. Notice how each resolve object is injected as a parameter into the controller.
 
+下記の`resolve`内にある各オブジェクトは、コントローラがインスタンス化される前に(もしプロミスであれば`deferred.resolve`経由で)リゾルブされています。各リゾルブオブジェクトがどのようにコントローラにパラメータとしてインジェクトされるか注意してください。
+
 ```javascript
 $stateProvider.state('myState', {
       resolve:{
 
          // Example using function with simple return value.
          // Since it's not a promise, it resolves immediately.
+         // シンプルな値を返す関数を用いた例
+         // プロミスではないので、直ちにリゾルブします。
          simpleObj:  function(){
             return {value: 'simple!'};
          },
@@ -244,6 +248,9 @@ $stateProvider.state('myState', {
          // This is the typical use case of resolve.
          // You need to inject any services that you are
          // using, e.g. $http in this example
+         // プロミスを返す例
+         // リゾルブを使った典型的なケース
+         // 必要なサービスをインジェクトする必要がある。($httpなど)
          promiseObj:  function($http){
             // $http returns a promise for the url data
             return $http({method: 'GET', url: '/someUrl'});
@@ -253,6 +260,10 @@ $stateProvider.state('myState', {
          // processing of the result, use .then, and your 
          // promise is chained in for free. This is another
          // typical use case of resolve.
+         // 別のプロミスを用いたサンプル。
+         // 結果を処理する必要があるときに、 .then を使い、
+         // プロミスをチェインします。
+         // これは別の典型的なケースです。
          promiseObj2:  function($http){
             return $http({method: 'GET', url: '/someUrl'})
                .then (function (data) {
@@ -265,12 +276,17 @@ $stateProvider.state('myState', {
          // within the module and return it.
          // Note: The service could return a promise and
          // it would work just like the example above
+         // 文字列名でサービスを用いる例。
+         // 'translations'サービスを探して返します。
+         // サービスはプロミスを返し、上記の用意扱えます。
          translations: "translations",
 
          // Example showing injection of service into
          // resolve function. Service then returns a
          // promise. Tip: Inject $stateParams to get
          // access to url parameters.
+         // リゾルブ関数にサービスをインジェクションする例。
+         // サービスはプロミスを返す。
          translations2: function(translations, $stateParams){
              // Assume that getLang is a service method
              // that uses $http to fetch some translations.
@@ -279,6 +295,7 @@ $stateProvider.state('myState', {
          },
 
          // Example showing returning of custom made promise
+         // カスタムプロミスを返す例。
          greeting: function($q, $timeout){
              var deferred = $q.defer();
              $timeout(function() {
@@ -310,8 +327,13 @@ $stateProvider.state('myState', {
 
 [Learn more](https://github.com/angular-ui/ui-router/wiki/Nested-States-%26-Nested-Views#inherited-resolved-dependencies) about how resolved dependencies are inherited down to child states.
 
+リゾルブされた依存関係がどのように子のステートへ継承されたか知りたければここで。
+
 #### Attach Custom Data to State Objects
+#### ステートオブジェクトにカスタムデータを
 You can attach custom data to the state object (we recommend using a `data` property to avoid conflicts). 
+ステートオブジェクトにカスタムデータを与えることができます。(conflictを避けるために`data`プロパティの使用を推奨します。)
+
 ```javascript
 // Example shows an object-based state and a string-based state
 var contacts = { 
@@ -333,6 +355,8 @@ $stateProvider
   })
 ```
 With the above example states you could access the data like this:
+上記の例で、このようにデータを取得できます。
+
 ```javascript
 function Ctrl($state){
     console.log($state.current.data.customData1) // outputs 5;
@@ -342,8 +366,13 @@ function Ctrl($state){
 
 [Learn more](https://github.com/angular-ui/ui-router/wiki/Nested-States-%26-Nested-Views#inherited-custom-data) about how custom data properties are inherited down to child states.
 
+
 ### onEnter and onExit callbacks
+### コールバック
+
 There are also optional 'onEnter' and 'onExit' callbacks that get called when a state becomes active and inactive respectively. The callbacks also have access to all the resolved dependencies.
+`onEnter`と`onExit`というコールバックがあります。ステートがアクティブ・非アクティブになった時に呼ばれます。全てのリゾルブした依存関係にアクセスできます。
+
 ```javascript
 $stateProvider.state("contacts", {
   template: '<h1>{{title}}</h1>',
@@ -361,15 +390,21 @@ $stateProvider.state("contacts", {
 ```
 
 ### State Change Events
+### イベント
 
 All these events are fired at the `$rootScope` level.
 
+下記のイベントは全て`$rootScope`レベルで発火します。
+
 * **$stateChangeStart** - fired when the transition **begins**.
+* **$stateChangeStart** - 遷移開始時に発火.
 ```javascript
 $rootScope.$on('$stateChangeStart', 
 function(event, toState, toParams, fromState, fromParams){ ... })
 ```
 **Note:** Use event.preventDefault() to prevent the transition from happening.
+
+event.preventDefault()　を使うことで誤った発火を防げます。
 ```javascript
 $rootScope.$on('$stateChangeStart', 
 function(event, toState, toParams, fromState, fromParams){ 
@@ -379,6 +414,8 @@ function(event, toState, toParams, fromState, fromParams){
 })
 ```
 * **$stateNotFound** - `v0.3.0` - fired when a requested state **cannot be found** using the provided state name during transition. The event is broadcast allowing any handlers a single chance to deal with the error (usually by lazy-loading the unfound state). A special `unfoundState` object is passed to the listener handler, you can see its three properties in the example. Use `event.preventDefault()` to abort the transition (transitionTo() promise will be rejected with a 'transition aborted' error). For a more in-depth example on lazy loading states, see [How To: Lazy load states](https://github.com/angular-ui/ui-router/wiki/Frequently-Asked-Questions#how-to-lazy-load-states)
+
+* **$stateNotFound** - 省略(多分ない時発火)
 
 ```javascript
 // somewhere, assume lazy.state has not been defined
@@ -393,19 +430,26 @@ function(event, unfoundState, fromState, fromParams){
 })
 ```
 * **$stateChangeSuccess** - fired once the state transition is **complete**. 
+
+* **$stateChangeSuccess** - 遷移完了時発火. 
 ```javascript
 $rootScope.$on('$stateChangeSuccess', 
 function(event, toState, toParams, fromState, fromParams){ ... })
 ```
 * **$stateChangeError** - fired when an **error occurs** during transition. It's important to note that if you have any errors in your `resolve` functions (javascript errors, non-existent services, etc) they will not throw traditionally. You must listen for this $stateChangeError event to catch ALL errors. Use `event.preventDefault()` to prevent the $UrlRouter from reverting the URL to the previous valid location (in case of a URL navigation).
+
+* **$stateChangeError** - 省略(多分エラーの時発火)
 ```javascript
 $rootScope.$on('$stateChangeError', 
 function(event, toState, toParams, fromState, fromParams, error){ ... })
 ```
 
 ### View Load Events
+### ビューロードイベント
 
 * **$viewContentLoading** - fired once the view **begins** loading, **before** the DOM is rendered. The '$rootScope' broadcasts the event.
+* **$viewContentLoading** - 読み込み開始時に一度だけ発火。DOMレンダリング前に呼ばれる。
+
 ```javascript
 $rootScope.$on('$viewContentLoading', 
 function(event, viewConfig){ 
@@ -416,6 +460,8 @@ function(event, viewConfig){
 ```
 
 * **$viewContentLoaded** - fired once the view is **loaded**, **after** the DOM is rendered. The '$scope' of the view emits the event.
+* **$viewContentLoaded** - 読み込み完了時に呼ばれる。
+
 ```javascript
 $scope.$on('$viewContentLoaded', 
 function(event){ ... });
