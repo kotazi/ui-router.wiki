@@ -138,7 +138,11 @@ No two states can have the same name. When using dot notation the `parent` is in
 ### 入れ子のステートとビュー
 When the application is in a particular state—when a state is "active"—all of its ancestor states are implicitly active as well. Below, when the "contacts.list" state is active, the "contacts" state is implicitly active as well, because it's the parent state to "contacts.list". 
 
+あるパーティクルステート内にアプリケーションがあり、かつステートがアクティブの時、それらの先祖ステートもアクティブになります。下記の、"contacts.list"ステートがアクティブの時、"contacts"ステートもアクティブということです。"contacts.list"ステートの親だからです。
+
 Child states will load their templates into their parent's `ui-view`. 
+
+子ステートは親の`ui-view`内に、テンプレートを読み込みます。
 
 Full Plunkr Here: http://plnkr.co/edit/7FD5Wf?p=preview
 ```javascript
@@ -178,18 +182,30 @@ function MainCtrl($state){
 ```
 
 #### What Do Child States Inherit From Parent States?
+#### 子ステートは何を継承しますか？
+
 
 Child states **DO** inherit the following from parent states:
 * [Resolved dependencies via `resolve`](https://github.com/angular-ui/ui-router/wiki/Nested-States-%26-Nested-Views#wiki-inherited-resolved-dependencies)
 * [Custom `data` properties](https://github.com/angular-ui/ui-router/wiki/Nested-States-%26-Nested-Views#wiki-inherited-custom-data)
 
+子ステートが継承するもの:
+
+- リゾルブの依存関係
+- カスタム`data`プロパティ
+
 Nothing else is inherited (no controllers, templates, url, etc).
 
+他のものは継承されません。
+
 #### Inherited Resolved Dependencies
+#### 継承されたリゾルブの依存関係
 
 New in version 0.2.0
 
 Child states will inherit resolved dependencies from parent state(s), which they can overwrite. You can then inject resolved dependencies into the controllers and resolve functions of child states.
+
+子ステートは親ステートからリゾルブの依存関係を継承します。これらはオーバーライドが可能です。子ステートのリゾルブ関数やコントローラにリゾルブ依存関係をインジェクトすることができます。
 
 ```javascript
 $stateProvider.state('parent', {
