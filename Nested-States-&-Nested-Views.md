@@ -1,17 +1,29 @@
 [[◄ Back (State Manager)|Home]] `      ` [[Next (Multiple Named Views) ►|Multiple Named Views]]
 
 ### Methods for Nesting States
+### メソッド
 
 States can be nested within each other. There are several ways of nesting states:
+ステートはお互い入れ子にすることができ、その方法はいくつかあります。
 
 1. Using 'dot notation'. For example `.state('contacts.list', {})`.
 2. Use the [ui-router.stateHelper](https://github.com/marklagendijk/ui-router.stateHelper) to build states from a nested state tree. *Courtesy of @marklagendijk.*
 3. Using the `parent` property with the parent name as **string**. For example: `parent: 'contacts'`
 4. Using the `parent` property with the parent **object**. For example `parent: contacts` (where 'contacts' is a stateObject)
 
-#### Dot Notation
+1. `dot notation`を利用。`.state('contacts.list', {})`のような。
+2. 入れ子構造からステートをビルドするためにui-router.stateHelperを使う。
+3. `parent`プロパティを使う(stringで)
+4. `parent`プロパティを使う(objectで)
 
-You can use dot syntax to infer your hierarchy to the $stateProvider. Below, `contacts.list` becomes a child of `contacts`. 
+
+
+#### Dot Notation
+#### ドット記法
+
+You can use dot syntax to infer your hierarchy to the $stateProvider. Below, `contacts.list` becomes a child of `contacts`.  
+ドット記法を使ってヒエラルキーをほのめかせます。下記では`contants.list`は`contacts`の子になります。
+
 ```javascript
 $stateProvider
   .state('contacts', {})
@@ -19,8 +31,12 @@ $stateProvider
 ```
 
 #### stateHelper module
+#### stateHelper モジュール
 
 This is a 3rd party module created by @marklagendijk. So you have to include it in **addition** to ui-router. [Visit the stateHelper repo to learn more](https://github.com/marklagendijk/ui-router.stateHelper)
+
+@marklagendijkの作ったサードパーティモジュールです。
+'ui.router.stateHelper'を読み込む必要あり。詳しくはこちら。
 
 ```javascript
 angular.module('myApp', ['ui.router', 'ui.router.stateHelper'])
@@ -55,8 +71,11 @@ angular.module('myApp', ['ui.router', 'ui.router.stateHelper'])
 ```
 
 #### Parent Property using State Name String
+#### `parent`プロパティを文字列で
 
 Alternately, you can specify the parent of a state via the `parent` property.
+`parent`プロパティで`parent`を指定することが可能です。
+
 ```javascript
 $stateProvider
   .state('contacts', {})
@@ -66,7 +85,11 @@ $stateProvider
 ```
 
 #### Object-based States
+#### オブジェクトベースのステート
+
 If you aren't fond of using string-based states, you can also use object-based states. The `name` property goes _in_ the object and the `parent` property **must** be set on all child states, like this:
+
+文字列型が好きじゃなければオブジェクトベースでもできます。以下省略。
 
 ```javascript
 var contacts = { 
@@ -93,16 +116,26 @@ $state.includes(states.contacts)
 ```
 
 ### Registering States Order
+### ステートの順番を登録
 You can register states in any order and across modules. You can register children before the parent state exists. It will queue them up and once the parent state is registered then the child will be registered.
 
+あなたは、任意の順序でとモジュール間の状態を登録することができます。親状態が存在する前に、子供たちを登録することができます。それはそれらをキューになり、親状態はその後登録されると、子供が登録されます。
+
 ### Parent MUST Exist
+### 親は必要
 If you register only a single state, like `contacts.list`, you MUST define a state called `contacts` at some point, or else no states will be registered. The state `contacts.list` will get queued until `contacts` is defined. You will not see any errors if you do this, so be careful that you define the parent in order for the child to get properly registered.
 
+`contacts.list`を登録したら、必ずどこかで`contacts`を定義してください。でなければステートは何も登録されません。`contacts.list`は`contacts`が定義されるまでキューをゲットします。エラーは出ませんが注意してください。
+
 ### Naming Your States
+### ステートのネーミング
 
 No two states can have the same name. When using dot notation the `parent` is inferred if it is not explicitly provided, but this doesn't change the state name. When not using dot notation, the `parent` must be explicitly provided, but you still cannot name any two states the same, for example you can't have two different states named "edit" even if they have different parents.
 
+同じ名前はダメです。ドット記法の時、`parrent`はほのめかされます。もし、特に提供されなければ。けれどもステート名を変更しません。ドッド記法以外の時は明確に`parent`か提供されます。そのときも、同じ名前を付けることはできません。例えば、親の異なるステートだとしても、`edit`を２つ持つことは許されないのです。
+
 ### Nested States & Views
+### 入れ子のステートとビュー
 When the application is in a particular state—when a state is "active"—all of its ancestor states are implicitly active as well. Below, when the "contacts.list" state is active, the "contacts" state is implicitly active as well, because it's the parent state to "contacts.list". 
 
 Child states will load their templates into their parent's `ui-view`. 
