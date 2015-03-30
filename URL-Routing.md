@@ -2,7 +2,11 @@
 
 Most states in your application will probably have a url associated with them. URL Routing was not an afterthought to the state mechanics, but was figured into the design from the beginning (all while keeping states separate from url routing) 
 
+アプリケーション内の多くのステートがURLと関連しているでしょう。URLルーティングは後付ではなく設計からありました。
+
 Here's how you set a basic url.
+基本的なセッティングはこうです。
+
 ```javascript
 $stateProvider
     .state('contacts', {
@@ -13,10 +17,18 @@ $stateProvider
 
 Now when the user accesses `index.html/contacts` then the 'contacts' state would become active and the main `ui-view` will be populated with the 'contacts.html' partial. Alternatively, if the user were to transition to the 'contacts' state via `transitionTo('contacts')` then the url would be updated to `index.html/contacts`
 
+ユーザーが`index.html/contacts`にアクセスすると、`contacts`ステートがアクティブになり、'contacts.html'パーティクルが`ui-view`に入ります。また、ユーザーが`transitionTo('contacts')`を通して`contacts`ステートに遷移した場合、URLは`index.html/contacts`に更新されます。
+
 ### URL Parameters
+### URLパラメータ
 
 #### Basic Parameters
+#### 基本的なパラメータ
+
 Often, URLs have dynamic parts to them which are called parameters. There are several options for specifying parameters. A basic parameter looks like this:
+
+しばしば、URLはパラメータと呼ぶには大きな物を持ちます。いくつかのプションがあります。
+
 ```javascript
 $stateProvider
     .state('contacts.detail', {
@@ -30,6 +42,8 @@ $stateProvider
 ```
 
 Alternatively you can also use curly brackets:
+カーリー括弧も使えます。
+
 ```javascript
 // identical to previous example
 url: "/contacts/{contactId}" 
