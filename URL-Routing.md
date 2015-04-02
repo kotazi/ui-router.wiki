@@ -55,13 +55,25 @@ url: "/contacts/{contactId}"
  * `'/user/{id}'` - Same as the previous example, but using curly brace syntax.
  * `'/user/{id:int}'` - The param is interpreted as Integer.
 
+**例**
+- `'/hello/'`: '/hello/'のみにマッチします。特別なことはなし
+- `/user/:id`: 'user/bob'や'user/1234'にマッチ。'/user/'にもマッチしますが'/user'や'/user/bob/details'にはマッチしません。
+- `/user/{id}`: 同上
+- `/user/{id:int}`: パラメータが整数として解釈されます
+
+
 
 **Note:**
  * Parameter names may contain only word characters (latin letters, digits, and underscore) and must be unique within the pattern (across both path and search parameters).
 
+- パラメータ名は、のみ単語文字が含まれ（ラテン文字、数字、およびアンダースコア）と（両方のパスおよび検索パラメータにわたる）パターン内で一意である必要がありあり。
+
 
 #### Regex Parameters
 A bonus to using curly brackets is the ability to set a Regular Expression rule for the parameter:
+
+中括弧の中で正規表現が使えます。
+
 ```javascript
 // will only match a contactId of one to eight number characters
 url: "/contacts/{contactId:[0-9]{1,8}}"
@@ -80,6 +92,7 @@ url: "/contacts/{contactId:[0-9]{1,8}}"
  * Route parameters with regular expressions can't be optional or greedy
 
 
+
 #### Query Parameters
 You can also specify parameters as query parameters, following a '?':
 ```javascript
@@ -94,8 +107,15 @@ url: "/contacts?myParam1&myParam2"
 
 ### URL Routing for Nested States
 
+### ネストステートのためのURLルーティング
+
 #### Appended Routes (default)
+#### ルートの追加
+
 When using url routing together with nested states the default behavior is for child states to append their url to the urls of each of its parent states.
+
+ネストステートのURLルーティングのデフォルトのふるまいは、親ステートのURLに子ステートを追加する。
+
 
 ```javascript
 $stateProvider
@@ -113,8 +133,20 @@ So the routes would become:
 * **'contacts' state** matches `"/contacts"` 
 * **'contacts.list' state** matches `"/contacts/list"`. The urls were combined.
 
+なのでこの場合は
+
+- **`contancts`**ステートは`/contacts`にマッチする
+- **contacts.list**ステートは`/contacts/list`にマッチ
+
+
+
 #### Absolute Routes (^)
+#### 絶対ルート
+
 If you want to have absolute url matching, then you need to prefix your url string with a special symbol '^'.
+
+絶対URLを持ちたければ、`^`を付けること
+
 ```javascript
 $stateProvider
   .state('contacts', {
@@ -132,9 +164,15 @@ So the routes would become:
 * **'contacts.list' state** matches `"/list"`. The urls were **not** combined because `^` was used.
 
 ### $stateParams Service
+### $stateParamsサービス
+
 As you saw previously the $stateParams service is an object that will have one key per url parameter. The $stateParams is a perfect way to provide your controllers or other services with the individual parts of the navigated url.
 
+以前に見たように$ stateParamsサービスは、urlパラメータごとに1つのキーを持つことになりますオブジェクトです。 $ stateParamsはナビゲートされたURLの個々の部分を使用してコントローラやその他のサービスを提供するのに最適な方法です。
+
 **Note:** $stateParams service must be specified as a state controller, and it will be scoped so only the relevant parameters defined in _that_ state are available on the service object.
+
+注意: $stateParamsサービスはステートコントローラとして指定されます。そして、それはスコープされるので、ステート内で関連のあるパラメータに定義された唯一のサービスオブジェクト上で利用可能なものです。
 
 ```
 // If you had a url on your state of:
@@ -154,8 +192,12 @@ url: '/users/:id/details/{type}/{repeat:[0-9]+}?from&to'
 ```
 
 #### Important `$stateParams` Gotcha
+#### `$stateParams`で重要なこと
 
 In state controllers, the `$stateParams` object will only contain the params that were registered with that state. So you will not see params registered on other states, including ancestors.
+
+ステートコントローラにおいて、`$stateParams`オブジェクトはステートで登録されたパラメータのみを含みます。なので、登録されたパラメータを別のステートで見ることはできません。
+
 ```javascript
 $stateProvider.state('contacts.detail', {
    url: '/contacts/:contactId',   
@@ -171,6 +213,8 @@ $stateProvider.state('contacts.detail', {
 })
 ```
 Instead, use a resolve statement in the parent route.
+
+かわりに、親のルートでリゾルブを使いましょう。
 
 ```javascript
 $stateProvider.state('contacts.detail', {
@@ -195,18 +239,32 @@ $stateProvider.state('contacts.detail', {
 ```
 
 ### $urlRouterProvider
+
 $urlRouterProvider has the responsibility of watching $location. When $location changes it runs through a list of rules one by one until a match is found. $urlRouterProvider is used behind the scenes anytime you specify a `url` in a state configuration. All urls are compiled into a UrlMatcher object (see $urlMatcherFactory below).
+
+$urlRouteProviderには$locationを監視する責任があります。$locationが変更された時に、$urlRouteProviderは一つ一つマッチするものがないか走ります。$urlRouteProviderはどんな場面もステート設定の中で`url`の影に隠れて使われます。全てのurlはコンパイルされます、UrlMatcherオブジェクトに。
 
 There are several methods on $urlRouterProvider that make it useful to use directly in your module config.
 
+$urlRouteProviderにはいくつかのメソッドがあります。
+
 #### `when()` for redirection
+#### when()によるリダイレクト
+
 Parameters:
 * `what` **String | RegExp | UrlMatcher** The incoming path that you want to redirect. 
 * `handler` **String | Function** The path you want to redirect your user to. 
 
+パラメータ
+
+- 入ってきたパスをリダイレクトさせる
+- ユーザーをリダイレクトさせたいパス
+
 **`handler` as String**
 
 If handler is a string, it is treated as a redirect, and is interpolated according to the syntax of match (i.e. like String.replace() for RegExp, or like a UrlMatcher pattern otherwise). 
+
+handlerパラメータが文字列の時、リダイレクト先として扱われる。
 
 ```javascript
 app.config(function($urlRouterProvider){
